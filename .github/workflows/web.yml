@@ -27,6 +27,8 @@ jobs:
         with:
           path: dist
   deploy:
+    # GitHub Pages needs a public repository on a free account.
+    if: ${{ !github.event.repository.private }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
