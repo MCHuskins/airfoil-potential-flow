@@ -1,0 +1,40 @@
+name: Web app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        run: |
+          rustup update stable && rustup default stable
+          rustup target add wasm32-unknown-unknown
+      - name: Test the flow maths
+        run: cargo test --release --lib --locked
+      - name: Build the web app
+        run: |
+          cargo build --release --locked --target wasm32-unknown-unknown --bin airfoil_flow
+          version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | tail -1 | cut -d'"' -f2)
+          cargo install wasm-bindgen-cli --version "$version" --locked
+          wasm-bindgen --target web --no-typescript --out-dir dist target/wasm32-unknown-unknown/release/airfoil_flow.wasm
+          cp web/index.html dist/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Airfoil potential flow</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f8f8f8; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #status { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; font: 16px system-ui, sans-serif; color: #333; }
+</style>
+</head>
+<body>
+<canvas id="app"></canvas>
+<div id="status">Loading…</div>
+<script type="module">
+  const status = document.getElementById("status");
+  try {
+    const { default: start } = await import("./airfoil_flow.js");
+    await start();
+    status.remove();
+  } catch (e) {
+    console.error(e);
+    status.textContent = "The app could not start. It needs a current browser with WebGL turned on.";
+  }
+</script>
+</body>
+</html>
