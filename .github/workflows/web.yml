@@ -6,6 +6,15 @@ on:
 permissions:
   contents: read
 jobs:
+  test:
+    # The desktop app is Windows only, so its tests run there.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        run: rustup update stable; rustup default stable
+      - name: Test the flow maths
+        run: cargo test --release --lib --locked
   build:
     runs-on: ubuntu-latest
     steps:
@@ -14,8 +23,6 @@ jobs:
         run: |
           rustup update stable && rustup default stable
           rustup target add wasm32-unknown-unknown
-      - name: Test the flow maths
-        run: cargo test --release --lib --locked
       - name: Build the web app
         run: |
           cargo build --release --locked --target wasm32-unknown-unknown --bin airfoil_flow
@@ -29,7 +36,7 @@ jobs:
   deploy:
     # GitHub Pages needs a public repository on a free account.
     if: ${{ !github.event.repository.private }}
-    needs: build
+    needs: [test, build]
     runs-on: ubuntu-latest
     permissions:
       pages: write
